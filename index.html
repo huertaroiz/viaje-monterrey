@@ -631,7 +631,7 @@
             { name: "Santa Catarina", short: "Sta. Catarina", stateId: "nl", km: 18, pct: 0.04, lat: 25.6733, lon: -100.4581, emoji: "⛰️", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Santa Catarina (Nuevo León)! Miren las montañas de La Huasteca." },
             { name: "Ramos Arizpe", short: "Ramos Arizpe", stateId: "coah", km: 72, pct: 0.11, lat: 25.5392, lon: -100.9469, emoji: "🌬️", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Ya entramos a Coahuila por Ramos Arizpe! 🌬️" },
             { name: "Saltillo", short: "Saltillo", stateId: "coah", km: 90, pct: 0.16, lat: 25.4383, lon: -100.9737, emoji: "🦕", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Saltillo (Coahuila), tierra de dinosaurios! 🦖" },
-            { name: "Parras", short: "Parras", stateId: "coah", km: 230, pct: 0.30, lat: 25.4417, lon: -102.1783, emoji: "🍇", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Parras (Coahuila), famosa por sus nueces y uvas! 🍇" },
+            { name: "Parras", short: "Parras", stateId: "coah", km: 230, pct: 0.30, lat: 25.6200, lon: -102.1850, emoji: "🍇", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Parras (Coahuila), famosa por sus nueces y uvas! 🍇" },
             { name: "Torreón", short: "Torreón", stateId: "coah", km: 360, pct: 0.44, lat: 25.5428, lon: -103.4068, emoji: "🌮", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Llegamos a Torreón (Coahuila)! ¡Ya casi cruzamos a Durango! 🙌" },
             { name: "Gómez Palacio", short: "Gómez P.", stateId: "dgo", km: 372, pct: 0.50, lat: 25.5699, lon: -103.4959, emoji: "🌉", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Cruzamos a Durango por Gómez Palacio! ¡Ya vamos a la mitad!" },
             { name: "Bermejillo", short: "Bermejillo", stateId: "dgo", km: 410, pct: 0.58, lat: 25.8878, lon: -103.6197, emoji: "🏜️", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Bermejillo (Durango)! ¿Cuántos cactus pueden contar? 🌵" },
@@ -772,6 +772,21 @@
             });
         }
 
+        function getKmForProgress(pct) {
+            if (pct <= 0) return 0;
+            if (pct >= 1) return TOTAL_KM;
+            for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+                const a = WAYPOINTS[i];
+                const b = WAYPOINTS[i + 1];
+                if (pct >= a.pct && pct <= b.pct) {
+                    const span = b.pct - a.pct;
+                    const t = span > 0 ? (pct - a.pct) / span : 0;
+                    return a.km + t * (b.km - a.km);
+                }
+            }
+            return pct * TOTAL_KM;
+        }
+
         function setProgress(pct, shouldSave = true) {
             currentProgress = Math.max(0, Math.min(1, pct));
             const currentLength = currentProgress * pathLength;
@@ -785,7 +800,7 @@
             linearProgressBar.style.width = `${pctInt}%`;
             manualSlider.value = pctInt;
 
-            const currentKm = Math.round(currentProgress * TOTAL_KM);
+            const currentKm = Math.round(getKmForProgress(currentProgress));
             sliderKmLabel.textContent = `${currentKm} / ${TOTAL_KM} km`;
 
             let closest = WAYPOINTS[0];
@@ -813,7 +828,7 @@
             if (manualEtaMs !== null) {
                 remMins = Math.max(0, Math.round((manualEtaMs - now.getTime()) / 60000));
             } else {
-                const remKm = Math.max(0, TOTAL_KM - (currentProgress * TOTAL_KM));
+                const remKm = Math.max(0, TOTAL_KM - getKmForProgress(currentProgress));
                 remMins = Math.round((remKm / AVG_SPEED_KMH) * 60);
             }
 
@@ -830,14 +845,37 @@
             }
         }
 
-        function haversineKm(lat1, lon1, lat2, lon2) {
-            const R = 6371;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                      Math.sin(dLon/2) * Math.sin(dLon/2);
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        function projectOntoRoute(lat, lon) {
+            let bestDist = Infinity;
+            let bestPct = 0;
+
+            for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+                const a = WAYPOINTS[i];
+                const b = WAYPOINTS[i + 1];
+                const midLatRad = ((a.lat + b.lat) / 2) * Math.PI / 180;
+                const kx = 111.32 * Math.cos(midLatRad);
+                const ky = 111.32;
+
+                const ax = a.lon * kx, ay = a.lat * ky;
+                const bx = b.lon * kx, by = b.lat * ky;
+                const px = lon * kx, py = lat * ky;
+
+                const dx = bx - ax;
+                const dy = by - ay;
+                const lenSq = dx * dx + dy * dy;
+                let t = lenSq > 0 ? ((px - ax) * dx + (py - ay) * dy) / lenSq : 0;
+                t = Math.max(0, Math.min(1, t));
+
+                const projX = ax + t * dx;
+                const projY = ay + t * dy;
+                const dist = Math.hypot(px - projX, py - projY);
+
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestPct = a.pct + t * (b.pct - a.pct);
+                }
+            }
+            return bestPct;
         }
 
         function showBanner(msg, typeClass) {
@@ -864,24 +902,20 @@
             gpsWatchId = navigator.geolocation.watchPosition(
                 (pos) => {
                     const { latitude, longitude } = pos.coords;
-                    const mty = WAYPOINTS[0];
-                    const cuu = WAYPOINTS[WAYPOINTS.length - 1];
-                    const totalStraightKm = haversineKm(mty.lat, mty.lon, cuu.lat, cuu.lon);
-                    const remainingStraightKm = haversineKm(latitude, longitude, cuu.lat, cuu.lon);
-
-                    const estimatedProgress = 1 - (remainingStraightKm / totalStraightKm);
+                    const estimatedProgress = projectOntoRoute(latitude, longitude);
                     manualEtaMs = null;
                     setProgress(estimatedProgress);
 
+                    const hora = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
                     gpsBtnText.textContent = "GPS Activo (Pausar)";
                     btnGps.classList.add('active');
-                    showBanner("📡 GPS en tiempo real conectado. ¡El carrito se moverá solo!", "banner-emerald");
+                    showBanner(`📡 GPS conectado · Actualizado ${hora}`, "banner-emerald");
                 },
                 () => {
                     showBanner("No se pudo obtener el GPS. ¡No pasa nada! Usa el deslizador manual.", "banner-rose");
                     gpsWatchId = null;
                 },
-                { enableHighAccuracy: true, maximumAge: 30000, timeout: 25000 }
+                { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 }
             );
         });
 

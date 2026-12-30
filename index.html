@@ -461,14 +461,16 @@
 
                     <!-- Carrito -->
                     <g id="car-marker" transform="translate(305, 605)">
-                        <g class="car-inner" transform="translate(-38, -46) scale(1.4)">
-                            <ellipse cx="26" cy="40" rx="18" ry="5" fill="rgba(0,0,0,0.22)"/>
-                            <path d="M8,32 L10,20 Q12,12 22,12 L34,12 Q42,12 45,20 L48,22 Q52,24 52,32 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
-                            <path d="M14,21 L16,15 L25,15 L25,21 Z" fill="#bae6fd"/>
-                            <path d="M28,21 L28,15 L37,15 L41,21 Z" fill="#bae6fd"/>
-                            <circle cx="16" cy="33" r="6" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
-                            <circle cx="40" cy="33" r="6" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
-                            <circle cx="50" cy="27" r="2.5" fill="#fef08a"/>
+                        <g class="car-inner">
+                            <g transform="scale(1.25) translate(-30, -28)">
+                                <ellipse cx="26" cy="40" rx="18" ry="5" fill="rgba(0,0,0,0.22)"/>
+                                <path d="M8,32 L10,20 Q12,12 22,12 L34,12 Q42,12 45,20 L48,22 Q52,24 52,32 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                                <path d="M14,21 L16,15 L25,15 L25,21 Z" fill="#bae6fd"/>
+                                <path d="M28,21 L28,15 L37,15 L41,21 Z" fill="#bae6fd"/>
+                                <circle cx="16" cy="33" r="6" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
+                                <circle cx="40" cy="33" r="6" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
+                                <circle cx="50" cy="27" r="2.5" fill="#fef08a"/>
+                            </g>
                         </g>
                     </g>
                 </svg>
@@ -758,6 +760,14 @@
 
         function registerOfflineCache() {
             if (!('serviceWorker' in navigator)) return;
+            const hadController = Boolean(navigator.serviceWorker.controller);
+            let reloaded = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (hadController && !reloaded) {
+                    reloaded = true;
+                    window.location.reload();
+                }
+            });
             navigator.serviceWorker.register('./sw.js').then(() => {
                 return navigator.serviceWorker.ready;
             }).then(() => {

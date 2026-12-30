@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Viaje Mágico: Chihuahua a Monterrey</title>
+    <title>Viaje de Regreso: Monterrey a Chihuahua</title>
     <!-- Configuración para guardar como app en celular (Android / iPhone) -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Viaje MTY">
+    <meta name="apple-mobile-web-app-title" content="Regreso CUU">
     <meta name="theme-color" content="#0ea5e9">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚗</text></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23fef9c3%22/><text x=%2250%%22 y=%2255%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2270%22>🚗</text></svg>">
@@ -21,14 +21,13 @@
     <style>
         body {
             font-family: 'Nunito', sans-serif;
-            background: linear-gradient(180deg, #fef9c3 0%, #e0f2fe 50%, #dcfce7 100%);
+            background: linear-gradient(180deg, #dcfce7 0%, #e0f2fe 50%, #fef9c3 100%);
             min-height: 100vh;
             overflow-x: hidden;
         }
         .font-fun {
             font-family: 'Fredoka', sans-serif;
         }
-        /* Animación suave de flotación para nubes */
         @keyframes floatSlow {
             0%, 100% { transform: translateX(0px); }
             50% { transform: translateX(12px); }
@@ -36,7 +35,6 @@
         .cloud-float {
             animation: floatSlow 6s ease-in-out infinite;
         }
-        /* Animación de rebote sutil para el carrito */
         @keyframes carBounce {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-2.5px); }
@@ -44,7 +42,6 @@
         .car-inner {
             animation: carBounce 0.6s ease-in-out infinite;
         }
-        /* Estilo personalizado para el deslizador */
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -72,16 +69,16 @@
     <!-- Contenedor Principal -->
     <div class="w-full max-w-4xl flex flex-col gap-2 sm:gap-3">
 
-        <!-- Cabecera: Título y Reloj (Compacta) -->
+        <!-- Cabecera: Título y Reloj -->
         <header class="bg-white/90 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-md border-2 border-sky-300 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-center sm:text-left">
-                <div class="bg-amber-400 p-1.5 sm:p-2 rounded-xl shadow-inner text-xl sm:text-2xl shrink-0">🚗</div>
+                <div class="bg-emerald-400 p-1.5 sm:p-2 rounded-xl shadow-inner text-xl sm:text-2xl shrink-0">🏠</div>
                 <div>
                     <h1 class="font-fun text-lg sm:text-2xl font-bold text-sky-600 tracking-wide leading-tight">
-                        ¡Camino a Monterrey!
+                        ¡De Regreso a Chihuahua!
                     </h1>
                     <p class="text-[11px] sm:text-sm font-bold text-slate-500">
-                        Chihuahua ➔ Monterrey (~815 km)
+                        Monterrey ➔ Chihuahua (~815 km)
                     </p>
                 </div>
             </div>
@@ -99,54 +96,59 @@
             </div>
         </header>
 
-        <!-- Tarjetas de Estado para los Niños (Compactas en 1 sola fila) -->
+        <!-- Tarjetas de Estado (Compactas en 1 fila) -->
         <div class="grid grid-cols-3 gap-2">
-            <!-- ¿Dónde vamos? -->
             <div class="bg-white/95 rounded-2xl p-2 shadow-sm border-2 border-amber-300 flex flex-col items-center justify-center text-center">
                 <span class="text-[10px] font-extrabold text-amber-600 uppercase tracking-wider leading-tight">Cerca de</span>
-                <span id="current-place-name" class="font-fun text-xs sm:text-lg font-bold text-slate-800 mt-0.5 leading-tight">Chihuahua</span>
+                <span id="current-place-name" class="font-fun text-xs sm:text-lg font-bold text-slate-800 mt-0.5 leading-tight">Monterrey</span>
             </div>
-
-            <!-- ¿Cuánto falta de tiempo? -->
             <div class="bg-white/95 rounded-2xl p-2 shadow-sm border-2 border-pink-300 flex flex-col items-center justify-center text-center">
                 <span class="text-[10px] font-extrabold text-pink-600 uppercase tracking-wider leading-tight">Falta</span>
                 <span id="remaining-time-text" class="font-fun text-sm sm:text-lg font-bold text-pink-700 mt-0.5 leading-tight">9h 00m</span>
             </div>
-
-            <!-- Porcentaje / Barra de Progreso -->
             <div class="bg-white/95 rounded-2xl p-2 shadow-sm border-2 border-violet-300 flex flex-col items-center justify-center text-center">
                 <span class="text-[10px] font-extrabold text-violet-600 uppercase tracking-wider leading-tight">Avance</span>
                 <span id="progress-percent" class="font-fun text-sm sm:text-lg font-bold text-violet-700 mt-0.5 leading-tight">0%</span>
             </div>
         </div>
 
-        <!-- Mapa Visual Interactivo de México (Norte) - PROTAGONISTA Y MÁS GRANDE -->
-        <main class="relative bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 rounded-3xl shadow-xl border-4 border-white overflow-hidden p-2 sm:p-4 flex flex-col justify-between min-h-[52vh] sm:min-h-[420px]">
+        <!-- Mapa Visual Interactivo VERTICAL (Monterrey abajo -> Chihuahua arriba) -->
+        <main class="relative bg-gradient-to-b from-amber-100 via-sky-100 to-emerald-100 rounded-3xl shadow-xl border-4 border-white overflow-hidden p-2 sm:p-4 flex flex-col justify-between min-h-[56vh] sm:min-h-[460px]">
             
             <!-- Mensaje divertido dinámico -->
             <div id="fun-message" class="relative z-10 mx-auto w-fit max-w-[95%] bg-white/90 backdrop-blur px-3.5 py-1 rounded-full shadow-md border-2 border-amber-300 text-xs sm:text-sm font-extrabold text-amber-700 text-center">
-                ¡Abróchense los cinturones, iniciamos la aventura! 🚀
+                ¡Adiós Monterrey! ¡Iniciamos el viaje de regreso a casa! 🚗
             </div>
 
-            <!-- SVG del Mapa y la Ruta (VERTICAL/DIAGONAL para verse ENORME en celular) -->
+            <!-- SVG del Mapa y la Ruta (VERTICAL con más puntos en cada estado) -->
             <div class="w-full relative flex-1 flex items-center justify-center py-1">
-                <svg id="route-svg" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid meet" class="w-full h-full max-h-[58vh] sm:max-h-[420px] overflow-visible select-none">
+                <svg id="route-svg" viewBox="0 0 420 680" preserveAspectRatio="xMidYMid meet" class="w-full h-full max-h-[62vh] sm:max-h-[460px] overflow-visible select-none">
                     <!-- Nubes decorativas -->
                     <g class="cloud-float" opacity="0.85">
-                        <ellipse cx="320" cy="48" rx="38" ry="16" fill="#ffffff"/>
-                        <ellipse cx="348" cy="42" rx="26" ry="18" fill="#ffffff"/>
-                        <ellipse cx="298" cy="52" rx="22" ry="12" fill="#ffffff"/>
+                        <ellipse cx="320" cy="52" rx="38" ry="16" fill="#ffffff"/>
+                        <ellipse cx="348" cy="46" rx="26" ry="18" fill="#ffffff"/>
                     </g>
                     <g class="cloud-float" style="animation-delay: -2s;" opacity="0.85">
-                        <ellipse cx="90" cy="495" rx="40" ry="16" fill="#ffffff"/>
-                        <ellipse cx="120" cy="489" rx="24" ry="16" fill="#ffffff"/>
+                        <ellipse cx="85" cy="590" rx="40" ry="16" fill="#ffffff"/>
+                        <ellipse cx="115" cy="584" rx="24" ry="16" fill="#ffffff"/>
                     </g>
 
-                    <!-- Silueta estilizada e inclinada del Norte de México (Chihuahua -> Coahuila -> Nuevo León) -->
-                    <path d="M 35,35 L 250,18 L 365,95 L 395,280 L 388,495 L 270,542 L 125,525 L 40,390 L 18,190 Z"
+                    <!-- Silueta estilizada del Norte de México (NL -> Coahuila -> Durango -> Chihuahua) -->
+                    <path d="M 35,35 L 250,18 L 365,110 L 398,340 L 388,615 L 270,662 L 125,642 L 40,460 L 18,220 Z"
                           fill="#fef3c7" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/>
-                    <path d="M 45,45 L 245,28 L 355,102 L 385,280 L 378,485 L 265,532 L 132,515 L 50,385 L 28,192 Z"
-                          fill="#ecfccb" opacity="0.35"/>
+                    <path d="M 45,45 L 245,28 L 355,118 L 388,340 L 378,605 L 265,652 L 132,632 L 50,455 L 28,222 Z"
+                          fill="#ecfccb" opacity="0.32"/>
+
+                    <!-- Líneas divisorias suaves de estados -->
+                    <path d="M 35,285 Q 200,265 380,295" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,6" opacity="0.45"/>
+                    <path d="M 55,445 Q 210,425 388,455" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,6" opacity="0.45"/>
+                    <path d="M 105,545 Q 245,525 388,560" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,6" opacity="0.45"/>
+
+                    <!-- Etiquetas sutiles de los Estados -->
+                    <text x="335" y="135" fill="#d97706" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" opacity="0.65" text-anchor="end">CHIHUAHUA</text>
+                    <text x="360" y="340" fill="#d97706" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" opacity="0.65" text-anchor="end">DURANGO</text>
+                    <text x="365" y="485" fill="#d97706" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" opacity="0.65" text-anchor="end">COAHUILA</text>
+                    <text x="360" y="610" fill="#059669" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" opacity="0.7" text-anchor="end">NUEVO LEÓN</text>
 
                     <!-- Montañas decorativas: Chihuahua (Sierra) -->
                     <g transform="translate(175, 42)">
@@ -156,54 +158,49 @@
                     </g>
 
                     <!-- Montañas decorativas: Cerro de la Silla en Monterrey -->
-                    <g transform="translate(275, 422)">
+                    <g transform="translate(275, 550)">
                         <polygon points="0,62 30,8 50,32 66,12 90,62" fill="#10b981"/>
                         <polygon points="0,62 30,8 42,62" fill="#059669" opacity="0.7"/>
                     </g>
 
-                    <!-- Cactus decorativos en el desierto -->
-                    <g fill="#22c55e" transform="translate(65, 290)">
+                    <!-- Cactus decorativos -->
+                    <g fill="#22c55e" transform="translate(55, 290)">
                         <rect x="0" y="0" width="8" height="28" rx="4"/>
                         <path d="M0,15 Q-9,15 -9,7 L-9,4" stroke="#22c55e" stroke-width="5" fill="none" stroke-linecap="round"/>
                         <path d="M8,11 Q17,11 17,5 L17,2" stroke="#22c55e" stroke-width="5" fill="none" stroke-linecap="round"/>
                     </g>
-                    <g fill="#22c55e" transform="translate(310, 220)">
+                    <g fill="#22c55e" transform="translate(310, 210)">
                         <rect x="0" y="0" width="7" height="24" rx="3.5"/>
                         <path d="M7,10 Q15,10 15,4" stroke="#22c55e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
                     </g>
 
-                    <!-- Carretera / Ruta Base (gris, más gruesa y clara) -->
+                    <!-- Carretera / Ruta Base (DE MONTERREY ABAJO -> CHIHUAHUA ARRIBA) -->
                     <path id="main-route-path"
-                          d="M 105,82 C 130,145 190,155 185,215 C 180,275 115,310 155,365 C 195,420 265,425 305,478"
-                          fill="none" stroke="#94a3b8" stroke-width="26" stroke-linecap="round"/>
+                          d="M 305,605 C 265,540 185,535 155,465 C 120,390 195,355 190,280 C 185,205 125,165 105,82"
+                          fill="none" stroke="#94a3b8" stroke-width="24" stroke-linecap="round"/>
 
-                    <!-- Carretera / Ruta Recorrida (color brillante) -->
+                    <!-- Carretera / Ruta Recorrida -->
                     <path id="traveled-route-path"
-                          d="M 105,82 C 130,145 190,155 185,215 C 180,275 115,310 155,365 C 195,420 265,425 305,478"
-                          fill="none" stroke="#0ea5e9" stroke-width="18" stroke-linecap="round"
-                          stroke-dasharray="0, 2000"/>
+                          d="M 305,605 C 265,540 185,535 155,465 C 120,390 195,355 190,280 C 185,205 125,165 105,82"
+                          fill="none" stroke="#0ea5e9" stroke-width="16" stroke-linecap="round"
+                          stroke-dasharray="0, 2500"/>
 
-                    <!-- Línea punteada blanca de la carretera -->
-                    <path d="M 105,82 C 130,145 190,155 185,215 C 180,275 115,310 155,365 C 195,420 265,425 305,478"
-                          fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="12, 14" stroke-linecap="round"/>
+                    <!-- Línea punteada blanca -->
+                    <path d="M 305,605 C 265,540 185,535 155,465 C 120,390 195,355 190,280 C 185,205 125,165 105,82"
+                          fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="12, 14" stroke-linecap="round"/>
 
-                    <!-- Contenedor donde JS dibujará los puntos estratégicos -->
+                    <!-- Contenedor de puntos estratégicos -->
                     <g id="waypoints-layer"></g>
 
-                    <!-- Marcador del Carrito (más grande y vistoso) -->
-                    <g id="car-marker" transform="translate(105, 82)">
-                        <g class="car-inner" transform="translate(-38, -46) scale(1.45)">
-                            <!-- Sombra -->
+                    <!-- Marcador del Carrito -->
+                    <g id="car-marker" transform="translate(305, 605)">
+                        <g class="car-inner" transform="translate(-38, -46) scale(1.4)">
                             <ellipse cx="26" cy="40" rx="18" ry="5" fill="rgba(0,0,0,0.22)"/>
-                            <!-- Cuerpo del carrito -->
                             <path d="M8,32 L10,20 Q12,12 22,12 L34,12 Q42,12 45,20 L48,22 Q52,24 52,32 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
-                            <!-- Ventanas -->
                             <path d="M14,21 L16,15 L25,15 L25,21 Z" fill="#bae6fd"/>
                             <path d="M28,21 L28,15 L37,15 L41,21 Z" fill="#bae6fd"/>
-                            <!-- Ruedas -->
                             <circle cx="16" cy="33" r="6" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
                             <circle cx="40" cy="33" r="6" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
-                            <!-- Faro -->
                             <circle cx="50" cy="27" r="2.5" fill="#fef08a"/>
                         </g>
                     </g>
@@ -213,17 +210,17 @@
             <!-- Barra de progreso inferior -->
             <div class="px-1 pb-0.5">
                 <div class="w-full bg-white/80 rounded-full h-3.5 p-0.5 shadow-inner">
-                    <div id="linear-progress-bar" class="bg-gradient-to-r from-emerald-400 to-sky-500 h-full rounded-full transition-all duration-700" style="width: 0%;"></div>
+                    <div id="linear-progress-bar" class="bg-gradient-to-r from-sky-500 to-emerald-400 h-full rounded-full transition-all duration-700" style="width: 0%;"></div>
                 </div>
             </div>
         </main>
 
-        <!-- Panel de Control para Papá/Mamá (Compacto) -->
+        <!-- Panel de Control para Papá/Mamá -->
         <section class="bg-white/95 rounded-2xl p-2.5 sm:p-3 shadow-md border-2 border-slate-200 flex flex-col gap-2">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
                     <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5 text-sky-600"></i>
-                    <h2 class="font-fun text-sm sm:text-base font-bold text-slate-700">Control del Viaje</h2>
+                    <h2 class="font-fun text-sm sm:text-base font-bold text-slate-700">Control del Viaje (Regreso)</h2>
                 </div>
 
                 <!-- Botón GPS en Tiempo Real -->
@@ -233,7 +230,7 @@
                 </button>
             </div>
 
-            <!-- Notificación de estado (en lugar de alert) -->
+            <!-- Notificación de estado -->
             <div id="status-banner" class="hidden rounded-xl px-3 py-1.5 text-xs font-bold text-center"></div>
 
             <!-- Controles Manuales -->
@@ -245,7 +242,7 @@
                         <span id="slider-km-label" class="text-[11px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-lg">0 / 815 km</span>
                     </div>
                     <input id="manual-slider" type="range" min="0" max="100" value="0" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
-                    <div class="flex flex-wrap gap-1 mt-0.5" id="quick-city-buttons">
+                    <div class="flex flex-wrap gap-1 mt-0.5 max-h-20 overflow-y-auto" id="quick-city-buttons">
                         <!-- Botones rápidos de ciudades generados por JS -->
                     </div>
                 </div>
@@ -273,29 +270,35 @@
     </div>
 
     <script>
-        // Inicializar íconos Lucide de forma segura
         try { lucide.createIcons(); } catch (e) {}
 
-        // Datos de la ruta Chihuahua -> Monterrey (aprox. 815 km, ~9 horas con paradas)
         const TOTAL_KM = 815;
-        const AVG_SPEED_KMH = 90; // Velocidad promedio estimada incluyendo descansos cortos
+        const AVG_SPEED_KMH = 90;
 
-        // Puntos estratégicos de la ruta con coordenadas reales para el GPS
+        // 12 puntos estratégicos de regreso: Nuevo León -> Coahuila -> Durango -> Chihuahua
         const WAYPOINTS = [
-            { name: "Chihuahua", short: "CUU", km: 0, pct: 0, lat: 28.6353, lon: -106.0889, emoji: "🏠", labelOffsetX: 24, labelOffsetY: -6, anchor: "start", msg: "¡Abróchense los cinturones, iniciamos la aventura! 🚀" },
-            { name: "Camargo", short: "Camargo", km: 155, pct: 0.19, lat: 27.6844, lon: -105.1714, emoji: "🌵", labelOffsetX: 22, labelOffsetY: 5, anchor: "start", msg: "¡Pasando Camargo! ¿Quién ve un cactus gigante? 🌵" },
-            { name: "Jiménez", short: "Jiménez", km: 225, pct: 0.28, lat: 27.1319, lon: -104.9222, emoji: "⛽", labelOffsetX: -22, labelOffsetY: 5, anchor: "end", msg: "¡Cerca de Jiménez! Buen momento para estirarse o ir al baño." },
-            { name: "Torreón", short: "Torreón", km: 455, pct: 0.56, lat: 25.5428, lon: -103.4068, emoji: "🌮", labelOffsetX: 22, labelOffsetY: 5, anchor: "start", msg: "¡Ya pasamos la mitad del viaje! ¡Chócalas! 🙌" },
-            { name: "Saltillo", short: "Saltillo", km: 725, pct: 0.89, lat: 25.4383, lon: -100.9737, emoji: "🦕", labelOffsetX: -22, labelOffsetY: 5, anchor: "end", msg: "¡Tierra de dinosaurios! ¡Ya casi llegamos a Monterrey! 🦖" },
-            { name: "Monterrey", short: "MTY", km: 815, pct: 1.0, lat: 25.6866, lon: -100.3161, emoji: "🏔️", labelOffsetX: -22, labelOffsetY: 28, anchor: "middle", msg: "¡¡LLEGAMOS A MONTERREY!! ¡Bravo! 🎉🏔️" }
+            // Nuevo León
+            { name: "Monterrey", short: "MTY", km: 0, pct: 0.00, lat: 25.6866, lon: -100.3161, emoji: "🏔️", labelOffsetX: -20, labelOffsetY: 26, anchor: "middle", msg: "¡Adiós Monterrey! ¡Iniciamos el viaje de regreso a casa! 🚗" },
+            { name: "Santa Catarina", short: "Sta. Catarina", km: 18, pct: 0.04, lat: 25.6733, lon: -100.4581, emoji: "⛰️", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Santa Catarina! Miren las montañas gigantes de La Huasteca." },
+            // Coahuila
+            { name: "Ramos Arizpe", short: "Ramos Arizpe", km: 72, pct: 0.11, lat: 25.5392, lon: -100.9469, emoji: "🌬️", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Ya entramos a Coahuila por Ramos Arizpe! 🌬️" },
+            { name: "Saltillo", short: "Saltillo", km: 90, pct: 0.16, lat: 25.4383, lon: -100.9737, emoji: "🦕", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Saltillo, tierra de dinosaurios! 🦖" },
+            { name: "Parras", short: "Parras", km: 230, pct: 0.30, lat: 25.4417, lon: -102.1783, emoji: "🍇", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Parras de la Fuente, famosa por sus nueces y uvas! 🍇" },
+            { name: "Torreón", short: "Torreón", km: 360, pct: 0.44, lat: 25.5428, lon: -103.4068, emoji: "🌮", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Llegamos a Torreón! ¡Casi la mitad del viaje de regreso! 🙌" },
+            // Durango
+            { name: "Gómez Palacio", short: "Gómez P.", km: 372, pct: 0.50, lat: 25.5699, lon: -103.4959, emoji: "🌉", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Cruzando a Durango por Gómez Palacio! ¡Ya vamos a la mitad!" },
+            { name: "Bermejillo", short: "Bermejillo", km: 410, pct: 0.58, lat: 25.8878, lon: -103.6197, emoji: "🏜️", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Bermejillo! ¿Cuántos cactus pueden contar por la ventana? 🌵" },
+            // Chihuahua
+            { name: "Jiménez", short: "Jiménez", km: 590, pct: 0.72, lat: 27.1319, lon: -104.9222, emoji: "⛽", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡¡Ya estamos en el estado de Chihuahua!! (Jiménez) 🎉" },
+            { name: "Camargo", short: "Camargo", km: 660, pct: 0.81, lat: 27.6844, lon: -105.1714, emoji: "🌵", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Camargo! Ya falta muy poco para llegar." },
+            { name: "Delicias", short: "Delicias", km: 730, pct: 0.90, lat: 28.1901, lon: -105.4701, emoji: "🤠", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Delicias! ¡Ya casi estamos en casa! 🤠" },
+            { name: "Chihuahua", short: "CUU", km: 815, pct: 1.00, lat: 28.6353, lon: -106.0889, emoji: "🏠", labelOffsetX: 22, labelOffsetY: -6, anchor: "start", msg: "¡¡LLEGAMOS A CHIHUAHUA!! ¡Hogar, dulce hogar! 🎉🏠" }
         ];
 
-        // Estado de la aplicación
-        let currentProgress = 0; // 0 a 1
-        let manualRemainingMinutes = null; // Si el papá/mamá fija un tiempo manual
+        let currentProgress = 0;
+        let manualRemainingMinutes = null;
         let gpsWatchId = null;
 
-        // Elementos del DOM
         const mainPath = document.getElementById('main-route-path');
         const traveledPath = document.getElementById('traveled-route-path');
         const waypointsLayer = document.getElementById('waypoints-layer');
@@ -315,23 +318,22 @@
 
         const pathLength = mainPath.getTotalLength();
 
-        // Dibujar puntos estratégicos y botones rápidos
         function initWaypoints() {
             const buttonsContainer = document.getElementById('quick-city-buttons');
             buttonsContainer.innerHTML = '';
 
             WAYPOINTS.forEach((wp) => {
                 const pt = mainPath.getPointAtLength(wp.pct * pathLength);
+                const isEndpoint = wp.pct === 0 || wp.pct === 1;
 
-                // Grupo SVG para cada ciudad
                 const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
                 g.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
 
                 const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                circle.setAttribute("r", wp.pct === 0 || wp.pct === 1 ? "12" : "9");
+                circle.setAttribute("r", isEndpoint ? "12" : "7.5");
                 circle.setAttribute("fill", wp.pct === 1 ? "#f97316" : "#ffffff");
                 circle.setAttribute("stroke", wp.pct === 1 ? "#ffffff" : "#0284c7");
-                circle.setAttribute("stroke-width", "4");
+                circle.setAttribute("stroke-width", isEndpoint ? "4" : "3");
                 g.appendChild(circle);
 
                 const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -340,14 +342,13 @@
                 label.setAttribute("text-anchor", wp.anchor);
                 label.setAttribute("fill", "#0f172a");
                 label.setAttribute("font-family", "Fredoka, sans-serif");
-                label.setAttribute("font-size", "18");
+                label.setAttribute("font-size", isEndpoint ? "17" : "13.5");
                 label.setAttribute("font-weight", "700");
                 label.textContent = `${wp.emoji} ${wp.short}`;
                 g.appendChild(label);
 
                 waypointsLayer.appendChild(g);
 
-                // Botón rápido en el panel de control
                 const btn = document.createElement('button');
                 btn.className = "text-[11px] font-bold bg-white hover:bg-sky-50 border border-slate-200 px-2 py-0.5 rounded-lg text-slate-700 active:scale-95 transition";
                 btn.textContent = `${wp.emoji} ${wp.short}`;
@@ -360,29 +361,22 @@
             });
         }
 
-        // Actualizar posición del carrito y toda la interfaz
         function setProgress(pct) {
             currentProgress = Math.max(0, Math.min(1, pct));
             const currentLength = currentProgress * pathLength;
             const pt = mainPath.getPointAtLength(currentLength);
 
-            // Mover el carrito
             carMarker.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
-
-            // Pintar la ruta ya recorrida
             traveledPath.setAttribute('stroke-dasharray', `${currentLength}, ${pathLength}`);
 
-            // Actualizar porcentaje y barra
             const pctInt = Math.round(currentProgress * 100);
             progressPercentEl.textContent = `${pctInt}%`;
             linearProgressBar.style.width = `${pctInt}%`;
             manualSlider.value = pctInt;
 
-            // Actualizar kilómetros
             const currentKm = Math.round(currentProgress * TOTAL_KM);
             sliderKmLabel.textContent = `${currentKm} / ${TOTAL_KM} km`;
 
-            // Encontrar ciudad más cercana
             let closest = WAYPOINTS[0];
             let minDiff = Infinity;
             for (const wp of WAYPOINTS) {
@@ -398,7 +392,6 @@
             updateTimes();
         }
 
-        // Calcular y mostrar reloj actual, tiempo restante y hora de llegada
         function updateTimes() {
             const now = new Date();
             currentTimeEl.textContent = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
@@ -424,7 +417,6 @@
             }
         }
 
-        // Fórmula Haversine para distancia entre dos coordenadas GPS (en km)
         function haversineKm(lat1, lon1, lat2, lon2) {
             const R = 6371;
             const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -435,14 +427,12 @@
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
-        // Mostrar banner de notificación amigable (sin usar alert)
         function showBanner(msg, classes) {
             statusBanner.className = `rounded-xl px-3 py-1.5 text-xs font-bold text-center ${classes}`;
             statusBanner.textContent = msg;
             statusBanner.classList.remove('hidden');
         }
 
-        // Activar / Desactivar GPS en tiempo real
         btnGps.addEventListener('click', () => {
             if (gpsWatchId !== null) {
                 navigator.geolocation.clearWatch(gpsWatchId);
@@ -462,11 +452,11 @@
             gpsWatchId = navigator.geolocation.watchPosition(
                 (pos) => {
                     const { latitude, longitude } = pos.coords;
-                    // Calcular distancia en línea recta al destino (Monterrey)
-                    const mty = WAYPOINTS[WAYPOINTS.length - 1];
-                    const chih = WAYPOINTS[0];
-                    const totalStraightKm = haversineKm(chih.lat, chih.lon, mty.lat, mty.lon);
-                    const remainingStraightKm = haversineKm(latitude, longitude, mty.lat, mty.lon);
+                    // Destino: Chihuahua (último waypoint) / Origen: Monterrey (primero)
+                    const mty = WAYPOINTS[0];
+                    const cuu = WAYPOINTS[WAYPOINTS.length - 1];
+                    const totalStraightKm = haversineKm(mty.lat, mty.lon, cuu.lat, cuu.lon);
+                    const remainingStraightKm = haversineKm(latitude, longitude, cuu.lat, cuu.lon);
 
                     const estimatedProgress = 1 - (remainingStraightKm / totalStraightKm);
                     manualRemainingMinutes = null;
@@ -484,13 +474,11 @@
             );
         });
 
-        // Evento del deslizador manual
         manualSlider.addEventListener('input', (e) => {
             manualRemainingMinutes = null;
             setProgress(e.target.value / 100);
         });
 
-        // Evento del botón para fijar tiempo manual
         document.getElementById('btn-apply-time').addEventListener('click', () => {
             const hrs = parseInt(document.getElementById('manual-hours').value, 10) || 0;
             const mins = parseInt(document.getElementById('manual-mins').value, 10) || 0;
@@ -499,11 +487,10 @@
             showBanner(`⏱️ Tiempo restante fijado en ${hrs}h ${mins}m`, "bg-sky-100 text-sky-800");
         });
 
-        // Inicializar al cargar
         window.addEventListener('load', () => {
             initWaypoints();
             setProgress(0);
-            setInterval(updateTimes, 15000); // Actualizar reloj cada 15s
+            setInterval(updateTimes, 15000);
         });
     </script>
 </body>

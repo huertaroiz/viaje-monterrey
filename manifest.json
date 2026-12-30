@@ -1,0 +1,19 @@
+{
+  "name": "Viaje de Regreso: Monterrey a Chihuahua",
+  "short_name": "Regreso CUU",
+  "description": "Mapa interactivo del viaje Monterrey a Chihuahua que funciona sin internet en carretera.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e0f2fe",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

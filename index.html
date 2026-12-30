@@ -10,8 +10,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Regreso CUU">
     <meta name="theme-color" content="#0ea5e9">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚗</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23fef9c3%22/><text x=%2250%%22 y=%2255%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2270%22>🚗</text></svg>">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <style>
         /* CSS 100% local para carga instantánea sin depender de internet */
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -55,6 +56,18 @@
         }
         h1 { font-size: 18px; font-weight: 800; color: #0284c7; line-height: 1.2; }
         .subtitle { font-size: 11px; font-weight: 700; color: #64748b; }
+        .offline-pill {
+            display: none;
+            margin-top: 3px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #047857;
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            border-radius: 999px;
+            padding: 1px 8px;
+        }
+        .offline-pill.ready { display: inline-block; }
         .clocks { display: flex; gap: 8px; width: 100%; justify-content: center; }
         .clock-box {
             flex: 1;
@@ -339,6 +352,7 @@
                 <div>
                     <h1>¡De Regreso a Chihuahua!</h1>
                     <p class="subtitle">Monterrey ➔ Chihuahua (~815 km)</p>
+                    <span id="offline-pill" class="offline-pill">⚡ Listo sin internet</span>
                 </div>
             </div>
             <div class="clocks">
@@ -524,8 +538,10 @@
             { name: "Chihuahua", short: "CUU", km: 815, pct: 1.00, lat: 28.6353, lon: -106.0889, emoji: "🏠", labelOffsetX: 22, labelOffsetY: -6, anchor: "start", msg: "¡¡LLEGAMOS A CHIHUAHUA!! ¡Hogar, dulce hogar! 🎉🏠" }
         ];
 
+        const STORAGE_KEY = 'viaje_mty_cuu_state_v1';
+
         let currentProgress = 0;
-        let manualRemainingMinutes = null;
+        let manualEtaMs = null;
         let gpsWatchId = null;
 
         const mainPath = document.getElementById('main-route-path');
@@ -544,8 +560,32 @@
         const statusBanner = document.getElementById('status-banner');
         const btnGps = document.getElementById('btn-gps');
         const gpsBtnText = document.getElementById('gps-btn-text');
+        const offlinePill = document.getElementById('offline-pill');
 
         const pathLength = mainPath.getTotalLength();
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    progress: currentProgress,
+                    manualEtaMs: manualEtaMs
+                }));
+            } catch (_) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (typeof data.progress === 'number' && !Number.isNaN(data.progress)) {
+                    currentProgress = Math.max(0, Math.min(1, data.progress));
+                }
+                if (typeof data.manualEtaMs === 'number' && data.manualEtaMs > Date.now()) {
+                    manualEtaMs = data.manualEtaMs;
+                }
+            } catch (_) {}
+        }
 
         function initWaypoints() {
             const buttonsContainer = document.getElementById('quick-city-buttons');
@@ -581,7 +621,7 @@
                 btn.className = "city-btn";
                 btn.textContent = `${wp.emoji} ${wp.short}`;
                 btn.addEventListener('click', () => {
-                    manualRemainingMinutes = null;
+                    manualEtaMs = null;
                     setProgress(wp.pct);
                     showBanner(`Ubicación ajustada a ${wp.name}`, 'banner-sky');
                 });
@@ -589,7 +629,7 @@
             });
         }
 
-        function setProgress(pct) {
+        function setProgress(pct, shouldSave = true) {
             currentProgress = Math.max(0, Math.min(1, pct));
             const currentLength = currentProgress * pathLength;
             const pt = mainPath.getPointAtLength(currentLength);
@@ -618,6 +658,7 @@
             funMessageEl.textContent = closest.msg;
 
             updateTimes();
+            if (shouldSave) saveState();
         }
 
         function updateTimes() {
@@ -625,8 +666,8 @@
             currentTimeEl.textContent = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
 
             let remMins;
-            if (manualRemainingMinutes !== null) {
-                remMins = manualRemainingMinutes;
+            if (manualEtaMs !== null) {
+                remMins = Math.max(0, Math.round((manualEtaMs - now.getTime()) / 60000));
             } else {
                 const remKm = Math.max(0, TOTAL_KM - (currentProgress * TOTAL_KM));
                 remMins = Math.round((remKm / AVG_SPEED_KMH) * 60);
@@ -685,7 +726,7 @@
                     const remainingStraightKm = haversineKm(latitude, longitude, cuu.lat, cuu.lon);
 
                     const estimatedProgress = 1 - (remainingStraightKm / totalStraightKm);
-                    manualRemainingMinutes = null;
+                    manualEtaMs = null;
                     setProgress(estimatedProgress);
 
                     gpsBtnText.textContent = "GPS Activo (Pausar)";
@@ -696,27 +737,40 @@
                     showBanner("No se pudo obtener el GPS. ¡No pasa nada! Usa el deslizador manual.", "banner-rose");
                     gpsWatchId = null;
                 },
-                { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
+                { enableHighAccuracy: true, maximumAge: 30000, timeout: 25000 }
             );
         });
 
         manualSlider.addEventListener('input', (e) => {
-            manualRemainingMinutes = null;
+            manualEtaMs = null;
             setProgress(e.target.value / 100);
         });
 
         document.getElementById('btn-apply-time').addEventListener('click', () => {
             const hrs = parseInt(document.getElementById('manual-hours').value, 10) || 0;
             const mins = parseInt(document.getElementById('manual-mins').value, 10) || 0;
-            manualRemainingMinutes = Math.max(0, (hrs * 60) + mins);
+            const totalMins = Math.max(0, (hrs * 60) + mins);
+            manualEtaMs = Date.now() + totalMins * 60000;
             updateTimes();
+            saveState();
             showBanner(`⏱️ Tiempo restante fijado en ${hrs}h ${mins}m`, "banner-sky");
         });
 
+        function registerOfflineCache() {
+            if (!('serviceWorker' in navigator)) return;
+            navigator.serviceWorker.register('./sw.js').then(() => {
+                return navigator.serviceWorker.ready;
+            }).then(() => {
+                offlinePill.classList.add('ready');
+            }).catch(() => {});
+        }
+
         window.addEventListener('load', () => {
             initWaypoints();
-            setProgress(0);
+            loadState();
+            setProgress(currentProgress, false);
             setInterval(updateTimes, 15000);
+            registerOfflineCache();
         });
     </script>
 </body>

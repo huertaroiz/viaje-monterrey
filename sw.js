@@ -1,4 +1,4 @@
-const CACHE_NAME = 'viaje-mty-cuu-v2';
+const CACHE_NAME = 'viaje-mty-cuu-v3';
 const ASSETS = [
   './',
   './index.html',

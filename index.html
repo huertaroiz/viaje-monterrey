@@ -109,10 +109,54 @@
         .stat-val { font-size: 13px; font-weight: 800; margin-top: 2px; line-height: 1.2; }
         .stat-time .stat-val { color: #be185d; }
         .stat-pct .stat-val { color: #6d28d9; }
+        .state-tag {
+            display: inline-block;
+            margin: 3px auto 0;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            border: 1.5px solid transparent;
+        }
+        .state-nl { background: #dcfce7; color: #065f46; border-color: #10b981; }
+        .state-coah { background: #ffedd5; color: #9a3412; border-color: #f97316; }
+        .state-dgo { background: #f3e8ff; color: #6b21a8; border-color: #a855f7; }
+        .state-chih { background: #fef9c3; color: #854d0e; border-color: #eab308; }
+
+        .states-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+        .state-step {
+            border-radius: 12px;
+            padding: 5px 3px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 800;
+            border: 2px solid transparent;
+            opacity: 0.68;
+            transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+            line-height: 1.2;
+        }
+        .state-step .step-num {
+            display: block;
+            font-size: 9px;
+            opacity: 0.85;
+            margin-bottom: 1px;
+        }
+        .state-step.passed {
+            opacity: 0.88;
+        }
+        .state-step.current {
+            opacity: 1;
+            transform: scale(1.04);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+        }
 
         .map-card {
             position: relative;
-            background: linear-gradient(180deg, #fef3c7 0%, #e0f2fe 50%, #d1fae5 100%);
+            background: linear-gradient(180deg, #fef9c3 0%, #e0f2fe 50%, #dcfce7 100%);
             border-radius: 24px;
             box-shadow: 0 10px 15px rgba(0,0,0,0.08);
             border: 4px solid #ffffff;
@@ -372,6 +416,7 @@
             <div class="stat-card stat-place">
                 <span class="stat-label">Cerca de</span>
                 <span id="current-place-name" class="stat-val">Monterrey</span>
+                <span id="current-state-tag" class="state-tag state-nl">Nuevo León</span>
             </div>
             <div class="stat-card stat-time">
                 <span class="stat-label">Falta</span>
@@ -383,6 +428,22 @@
             </div>
         </div>
 
+        <!-- Barra de los 4 Estados del Viaje -->
+        <div class="states-strip" aria-label="Estados del viaje">
+            <div id="step-nl" class="state-step state-nl current">
+                <span class="step-num">1 · 🚗</span>Nuevo León
+            </div>
+            <div id="step-coah" class="state-step state-coah">
+                <span class="step-num">2</span>Coahuila
+            </div>
+            <div id="step-dgo" class="state-step state-dgo">
+                <span class="step-num">3</span>Durango
+            </div>
+            <div id="step-chih" class="state-step state-chih">
+                <span class="step-num">4 · 🏠</span>Chihuahua
+            </div>
+        </div>
+
         <!-- Mapa Visual Interactivo VERTICAL -->
         <main class="map-card">
             <div id="fun-message" class="fun-message">
@@ -391,53 +452,86 @@
 
             <div class="svg-wrap">
                 <svg id="route-svg" viewBox="0 0 420 680" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <clipPath id="map-clip">
+                            <path d="M 35,35 L 250,18 L 365,110 L 398,340 L 388,615 L 270,662 L 125,642 L 40,460 L 18,220 Z"/>
+                        </clipPath>
+                    </defs>
+
                     <!-- Nubes -->
                     <g class="cloud-float" opacity="0.85">
                         <ellipse cx="320" cy="52" rx="38" ry="16" fill="#ffffff"/>
                         <ellipse cx="348" cy="46" rx="26" ry="18" fill="#ffffff"/>
                     </g>
                     <g class="cloud-float" style="animation-delay: -2s;" opacity="0.85">
-                        <ellipse cx="85" cy="590" rx="40" ry="16" fill="#ffffff"/>
-                        <ellipse cx="115" cy="584" rx="24" ry="16" fill="#ffffff"/>
+                        <ellipse cx="75" cy="598" rx="38" ry="15" fill="#ffffff"/>
+                        <ellipse cx="102" cy="592" rx="22" ry="15" fill="#ffffff"/>
                     </g>
 
-                    <!-- Silueta estilizada -->
+                    <!-- 4 Estados con colores distintos y fronteras exactas -->
+                    <g clip-path="url(#map-clip)">
+                        <!-- 4. Chihuahua (Amarillo sol: Jiménez, Camargo, Delicias, Chihuahua) -->
+                        <path d="M 0,0 L 420,0 L 420,282 Q 210,272 0,280 Z" fill="#fef9c3"/>
+                        <!-- 3. Durango (Lila suave: Gómez Palacio, Bermejillo) -->
+                        <path d="M 0,280 Q 210,272 420,282 L 420,387 Q 210,381 0,387 Z" fill="#f3e8ff"/>
+                        <!-- 2. Coahuila (Durazno suave: Ramos Arizpe, Saltillo, Parras, Torreón) -->
+                        <path d="M 0,387 Q 210,381 420,387 L 420,573 Q 230,567 0,573 Z" fill="#ffedd5"/>
+                        <!-- 1. Nuevo León (Verde menta: Monterrey, Santa Catarina) -->
+                        <path d="M 0,573 Q 230,567 420,573 L 420,680 L 0,680 Z" fill="#dcfce7"/>
+
+                        <!-- Fronteras claras entre estados -->
+                        <path d="M 0,280 Q 210,272 420,282" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.85"/>
+                        <path d="M 0,280 Q 210,272 420,282" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-dasharray="8,6"/>
+
+                        <path d="M 0,387 Q 210,381 420,387" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.85"/>
+                        <path d="M 0,387 Q 210,381 420,387" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="8,6"/>
+
+                        <path d="M 0,573 Q 230,567 420,573" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.85"/>
+                        <path d="M 0,573 Q 230,567 420,573" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="8,6"/>
+                    </g>
+
+                    <!-- Borde exterior de la silueta -->
                     <path d="M 35,35 L 250,18 L 365,110 L 398,340 L 388,615 L 270,662 L 125,642 L 40,460 L 18,220 Z"
-                          fill="#fef3c7" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/>
-                    <path d="M 45,45 L 245,28 L 355,118 L 388,340 L 378,605 L 265,652 L 132,632 L 50,455 L 28,222 Z"
-                          fill="#ecfccb" opacity="0.32"/>
+                          fill="none" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/>
 
-                    <!-- Líneas divisorias de estados -->
-                    <path d="M 35,285 Q 200,265 380,295" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,6" opacity="0.45"/>
-                    <path d="M 55,445 Q 210,425 388,455" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,6" opacity="0.45"/>
-                    <path d="M 105,545 Q 245,525 388,560" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,6" opacity="0.45"/>
-
-                    <!-- Etiquetas de Estados -->
-                    <text x="335" y="135" fill="#d97706" font-size="11" font-weight="800" opacity="0.7" text-anchor="end">CHIHUAHUA</text>
-                    <text x="360" y="340" fill="#d97706" font-size="11" font-weight="800" opacity="0.7" text-anchor="end">DURANGO</text>
-                    <text x="365" y="485" fill="#d97706" font-size="11" font-weight="800" opacity="0.7" text-anchor="end">COAHUILA</text>
-                    <text x="360" y="610" fill="#059669" font-size="11" font-weight="800" opacity="0.75" text-anchor="end">NUEVO LEÓN</text>
+                    <!-- Etiquetas claras de cada Estado (dentro de su propio color) -->
+                    <g transform="translate(246, 152)">
+                        <rect x="0" y="0" width="114" height="24" rx="12" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+                        <text x="57" y="16" fill="#854d0e" font-size="11" font-weight="800" text-anchor="middle">4 · CHIHUAHUA</text>
+                    </g>
+                    <g transform="translate(256, 304)">
+                        <rect x="0" y="0" width="106" height="24" rx="12" fill="#e9d5ff" stroke="#a855f7" stroke-width="2"/>
+                        <text x="53" y="16" fill="#6b21a8" font-size="11" font-weight="800" text-anchor="middle">3 · DURANGO</text>
+                    </g>
+                    <g transform="translate(254, 428)">
+                        <rect x="0" y="0" width="110" height="24" rx="12" fill="#fed7aa" stroke="#f97316" stroke-width="2"/>
+                        <text x="55" y="16" fill="#9a3412" font-size="11" font-weight="800" text-anchor="middle">2 · COAHUILA</text>
+                    </g>
+                    <g transform="translate(126, 610)">
+                        <rect x="0" y="0" width="124" height="24" rx="12" fill="#bbf7d0" stroke="#10b981" stroke-width="2"/>
+                        <text x="62" y="16" fill="#065f46" font-size="11" font-weight="800" text-anchor="middle">1 · NUEVO LEÓN</text>
+                    </g>
 
                     <!-- Montañas Chihuahua -->
-                    <g transform="translate(175, 42)">
+                    <g transform="translate(180, 42)">
                         <polygon points="0,48 24,4 48,48" fill="#94a3b8"/>
                         <polygon points="24,4 33,20 15,20" fill="#ffffff"/>
                         <polygon points="30,48 52,16 74,48" fill="#64748b"/>
                     </g>
 
-                    <!-- Cerro de la Silla -->
-                    <g transform="translate(275, 550)">
+                    <!-- Cerro de la Silla (dentro de Nuevo León) -->
+                    <g transform="translate(316, 578) scale(0.68)">
                         <polygon points="0,62 30,8 50,32 66,12 90,62" fill="#10b981"/>
                         <polygon points="0,62 30,8 42,62" fill="#059669" opacity="0.7"/>
                     </g>
 
                     <!-- Cactus -->
-                    <g fill="#22c55e" transform="translate(55, 290)">
-                        <rect x="0" y="0" width="8" height="28" rx="4"/>
-                        <path d="M0,15 Q-9,15 -9,7 L-9,4" stroke="#22c55e" stroke-width="5" fill="none" stroke-linecap="round"/>
-                        <path d="M8,11 Q17,11 17,5 L17,2" stroke="#22c55e" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <g fill="#22c55e" transform="translate(56, 300)">
+                        <rect x="0" y="0" width="8" height="26" rx="4"/>
+                        <path d="M0,14 Q-9,14 -9,6 L-9,3" stroke="#22c55e" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M8,10 Q17,10 17,4 L17,1" stroke="#22c55e" stroke-width="5" fill="none" stroke-linecap="round"/>
                     </g>
-                    <g fill="#22c55e" transform="translate(310, 210)">
+                    <g fill="#22c55e" transform="translate(316, 212)">
                         <rect x="0" y="0" width="7" height="24" rx="3.5"/>
                         <path d="M7,10 Q15,10 15,4" stroke="#22c55e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
                     </g>
@@ -524,20 +618,27 @@
         const TOTAL_KM = 815;
         const AVG_SPEED_KMH = 90;
 
+        const STATES = [
+            { id: 'nl', num: 1, name: 'Nuevo León', maxPct: 0.075, color: '#10b981' },
+            { id: 'coah', num: 2, name: 'Coahuila', maxPct: 0.47, color: '#f97316' },
+            { id: 'dgo', num: 3, name: 'Durango', maxPct: 0.65, color: '#a855f7' },
+            { id: 'chih', num: 4, name: 'Chihuahua', maxPct: 1.01, color: '#eab308' }
+        ];
+
         // 12 puntos estratégicos: Nuevo León -> Coahuila -> Durango -> Chihuahua
         const WAYPOINTS = [
-            { name: "Monterrey", short: "MTY", km: 0, pct: 0.00, lat: 25.6866, lon: -100.3161, emoji: "🏔️", labelOffsetX: -20, labelOffsetY: 26, anchor: "middle", msg: "¡Adiós Monterrey! ¡Iniciamos el viaje de regreso a casa! 🚗" },
-            { name: "Santa Catarina", short: "Sta. Catarina", km: 18, pct: 0.04, lat: 25.6733, lon: -100.4581, emoji: "⛰️", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Santa Catarina! Miren las montañas gigantes de La Huasteca." },
-            { name: "Ramos Arizpe", short: "Ramos Arizpe", km: 72, pct: 0.11, lat: 25.5392, lon: -100.9469, emoji: "🌬️", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Ya entramos a Coahuila por Ramos Arizpe! 🌬️" },
-            { name: "Saltillo", short: "Saltillo", km: 90, pct: 0.16, lat: 25.4383, lon: -100.9737, emoji: "🦕", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Saltillo, tierra de dinosaurios! 🦖" },
-            { name: "Parras", short: "Parras", km: 230, pct: 0.30, lat: 25.4417, lon: -102.1783, emoji: "🍇", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Parras de la Fuente, famosa por sus nueces y uvas! 🍇" },
-            { name: "Torreón", short: "Torreón", km: 360, pct: 0.44, lat: 25.5428, lon: -103.4068, emoji: "🌮", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Llegamos a Torreón! ¡Casi la mitad del viaje de regreso! 🙌" },
-            { name: "Gómez Palacio", short: "Gómez P.", km: 372, pct: 0.50, lat: 25.5699, lon: -103.4959, emoji: "🌉", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Cruzando a Durango por Gómez Palacio! ¡Ya vamos a la mitad!" },
-            { name: "Bermejillo", short: "Bermejillo", km: 410, pct: 0.58, lat: 25.8878, lon: -103.6197, emoji: "🏜️", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Bermejillo! ¿Cuántos cactus pueden contar por la ventana? 🌵" },
-            { name: "Jiménez", short: "Jiménez", km: 590, pct: 0.72, lat: 27.1319, lon: -104.9222, emoji: "⛽", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡¡Ya estamos en el estado de Chihuahua!! (Jiménez) 🎉" },
-            { name: "Camargo", short: "Camargo", km: 660, pct: 0.81, lat: 27.6844, lon: -105.1714, emoji: "🌵", labelOffsetX: -18, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Camargo! Ya falta muy poco para llegar." },
-            { name: "Delicias", short: "Delicias", km: 730, pct: 0.90, lat: 28.1901, lon: -105.4701, emoji: "🤠", labelOffsetX: 18, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Delicias! ¡Ya casi estamos en casa! 🤠" },
-            { name: "Chihuahua", short: "CUU", km: 815, pct: 1.00, lat: 28.6353, lon: -106.0889, emoji: "🏠", labelOffsetX: 22, labelOffsetY: -6, anchor: "start", msg: "¡¡LLEGAMOS A CHIHUAHUA!! ¡Hogar, dulce hogar! 🎉🏠" }
+            { name: "Monterrey", short: "MTY", stateId: "nl", km: 0, pct: 0.00, lat: 25.6866, lon: -100.3161, emoji: "🏔️", labelOffsetX: 10, labelOffsetY: 27, anchor: "middle", msg: "¡Adiós Monterrey (Nuevo León)! ¡Iniciamos el viaje de regreso a casa! 🚗" },
+            { name: "Santa Catarina", short: "Sta. Catarina", stateId: "nl", km: 18, pct: 0.04, lat: 25.6733, lon: -100.4581, emoji: "⛰️", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Santa Catarina (Nuevo León)! Miren las montañas de La Huasteca." },
+            { name: "Ramos Arizpe", short: "Ramos Arizpe", stateId: "coah", km: 72, pct: 0.11, lat: 25.5392, lon: -100.9469, emoji: "🌬️", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Ya entramos a Coahuila por Ramos Arizpe! 🌬️" },
+            { name: "Saltillo", short: "Saltillo", stateId: "coah", km: 90, pct: 0.16, lat: 25.4383, lon: -100.9737, emoji: "🦕", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Saltillo (Coahuila), tierra de dinosaurios! 🦖" },
+            { name: "Parras", short: "Parras", stateId: "coah", km: 230, pct: 0.30, lat: 25.4417, lon: -102.1783, emoji: "🍇", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Parras (Coahuila), famosa por sus nueces y uvas! 🍇" },
+            { name: "Torreón", short: "Torreón", stateId: "coah", km: 360, pct: 0.44, lat: 25.5428, lon: -103.4068, emoji: "🌮", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Llegamos a Torreón (Coahuila)! ¡Ya casi cruzamos a Durango! 🙌" },
+            { name: "Gómez Palacio", short: "Gómez P.", stateId: "dgo", km: 372, pct: 0.50, lat: 25.5699, lon: -103.4959, emoji: "🌉", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Cruzamos a Durango por Gómez Palacio! ¡Ya vamos a la mitad!" },
+            { name: "Bermejillo", short: "Bermejillo", stateId: "dgo", km: 410, pct: 0.58, lat: 25.8878, lon: -103.6197, emoji: "🏜️", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Bermejillo (Durango)! ¿Cuántos cactus pueden contar? 🌵" },
+            { name: "Jiménez", short: "Jiménez", stateId: "chih", km: 590, pct: 0.72, lat: 27.1319, lon: -104.9222, emoji: "⛽", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡¡Ya entramos a Chihuahua por Jiménez!! 🎉" },
+            { name: "Camargo", short: "Camargo", stateId: "chih", km: 660, pct: 0.81, lat: 27.6844, lon: -105.1714, emoji: "🌵", labelOffsetX: -16, labelOffsetY: 4, anchor: "end", msg: "¡Pasando Camargo (Chihuahua)! Ya falta muy poco para llegar." },
+            { name: "Delicias", short: "Delicias", stateId: "chih", km: 730, pct: 0.90, lat: 28.1901, lon: -105.4701, emoji: "🤠", labelOffsetX: 16, labelOffsetY: 4, anchor: "start", msg: "¡Cerca de Delicias (Chihuahua)! ¡Ya casi estamos en casa! 🤠" },
+            { name: "Chihuahua", short: "CUU", stateId: "chih", km: 815, pct: 1.00, lat: 28.6353, lon: -106.0889, emoji: "🏠", labelOffsetX: 22, labelOffsetY: -6, anchor: "start", msg: "¡¡LLEGAMOS A CHIHUAHUA!! ¡Hogar, dulce hogar! 🎉🏠" }
         ];
 
         const STORAGE_KEY = 'viaje_mty_cuu_state_v1';
@@ -553,6 +654,7 @@
         const manualSlider = document.getElementById('manual-slider');
         const sliderKmLabel = document.getElementById('slider-km-label');
         const currentPlaceEl = document.getElementById('current-place-name');
+        const currentStateTagEl = document.getElementById('current-state-tag');
         const remainingTimeEl = document.getElementById('remaining-time-text');
         const progressPercentEl = document.getElementById('progress-percent');
         const linearProgressBar = document.getElementById('linear-progress-bar');
@@ -565,6 +667,39 @@
         const offlinePill = document.getElementById('offline-pill');
 
         const pathLength = mainPath.getTotalLength();
+
+        function getStateById(id) {
+            return STATES.find((s) => s.id === id) || STATES[0];
+        }
+
+        function getStateForProgress(pct) {
+            for (const s of STATES) {
+                if (pct < s.maxPct) return s;
+            }
+            return STATES[STATES.length - 1];
+        }
+
+        function updateStateUI(pct) {
+            const activeState = getStateForProgress(pct);
+            currentStateTagEl.textContent = activeState.name;
+            currentStateTagEl.className = `state-tag state-${activeState.id}`;
+
+            STATES.forEach((s) => {
+                const el = document.getElementById(`step-${s.id}`);
+                if (!el) return;
+                const numEl = el.querySelector('.step-num');
+                el.classList.remove('current', 'passed');
+                if (s.num < activeState.num) {
+                    el.classList.add('passed');
+                    numEl.textContent = `${s.num} · ✅`;
+                } else if (s.num === activeState.num) {
+                    el.classList.add('current');
+                    numEl.textContent = pct >= 0.995 && s.num === 4 ? '4 · 🎉' : `${s.num} · 🚗`;
+                } else {
+                    numEl.textContent = s.num === 4 ? '4 · 🏠' : `${s.num}`;
+                }
+            });
+        }
 
         function saveState() {
             try {
@@ -596,6 +731,7 @@
             WAYPOINTS.forEach((wp) => {
                 const pt = mainPath.getPointAtLength(wp.pct * pathLength);
                 const isEndpoint = wp.pct === 0 || wp.pct === 1;
+                const stateInfo = getStateById(wp.stateId);
 
                 const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
                 g.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
@@ -603,8 +739,8 @@
                 const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                 circle.setAttribute("r", isEndpoint ? "12" : "7.5");
                 circle.setAttribute("fill", wp.pct === 1 ? "#f97316" : "#ffffff");
-                circle.setAttribute("stroke", wp.pct === 1 ? "#ffffff" : "#0284c7");
-                circle.setAttribute("stroke-width", isEndpoint ? "4" : "3");
+                circle.setAttribute("stroke", wp.pct === 1 ? "#ffffff" : stateInfo.color);
+                circle.setAttribute("stroke-width", isEndpoint ? "4" : "3.5");
                 g.appendChild(circle);
 
                 const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -614,6 +750,10 @@
                 label.setAttribute("fill", "#0f172a");
                 label.setAttribute("font-size", isEndpoint ? "16" : "13");
                 label.setAttribute("font-weight", "800");
+                label.setAttribute("paint-order", "stroke");
+                label.setAttribute("stroke", "rgba(255,255,255,0.9)");
+                label.setAttribute("stroke-width", "3.5");
+                label.setAttribute("stroke-linejoin", "round");
                 label.textContent = `${wp.emoji} ${wp.short}`;
                 g.appendChild(label);
 
@@ -621,11 +761,12 @@
 
                 const btn = document.createElement('button');
                 btn.className = "city-btn";
+                btn.style.borderLeft = `4px solid ${stateInfo.color}`;
                 btn.textContent = `${wp.emoji} ${wp.short}`;
                 btn.addEventListener('click', () => {
                     manualEtaMs = null;
                     setProgress(wp.pct);
-                    showBanner(`Ubicación ajustada a ${wp.name}`, 'banner-sky');
+                    showBanner(`Ubicación ajustada a ${wp.name} (${stateInfo.name})`, 'banner-sky');
                 });
                 buttonsContainer.appendChild(btn);
             });
@@ -659,6 +800,7 @@
             currentPlaceEl.textContent = closest.name;
             funMessageEl.textContent = closest.msg;
 
+            updateStateUI(currentProgress);
             updateTimes();
             if (shouldSave) saveState();
         }
